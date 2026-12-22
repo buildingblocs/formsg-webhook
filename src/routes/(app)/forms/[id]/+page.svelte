@@ -2,6 +2,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import Notice from '#lib/Notice.svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
+	import { refreshAll } from '$app/navigation';
 	import Route from '#lib/Route.svelte';
 	import { when } from '#lib/when.ts';
 	import type { PageProps } from './$types';
@@ -18,6 +19,18 @@
 	};
 	let copied = $state(false);
 	let busy = $state(false);
+	let refreshing = $state(false);
+
+	async function refresh() {
+		// Offline, reloading would replace the page with an error.
+		if (busy || refreshing || !navigator.onLine) return;
+		refreshing = true;
+		try {
+			await refreshAll();
+		} finally {
+			refreshing = false;
+		}
+	}
 
 	async function copy() {
 		await navigator.clipboard.writeText(data.hookUrl);
@@ -44,6 +57,7 @@
 </script>
 
 <svelte:head><title>{form.name}</title></svelte:head>
+<svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && refresh()} />
 
 <h1 class="break-words">{form.name}</h1>
 <div class="mt-3 grid max-w-xl grid-cols-[auto_minmax(3rem,8rem)_1fr] items-center gap-4">
@@ -92,7 +106,12 @@
 
 <section class="mt-10">
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<h2>Submissions</h2>
+		<div class="flex items-center gap-4">
+			<h2>Submissions</h2>
+			<button type="button" class="link icon-link" onclick={refresh} disabled={busy || refreshing}>
+				<Icon name="retry" /> {refreshing ? 'Refreshing…' : 'Refresh'}
+			</button>
+		</div>
 		{#if failed.length > 1}
 			<form method="POST" action="?/retryAll" use:enhance={working}>
 				<button class="button" disabled={busy}><Icon name="retry" /> {busy ? 'Retrying…' : `Retry all ${failed.length}`}</button>
