@@ -3,7 +3,7 @@ import type { Handle } from '@sveltejs/kit/hooks';
 import { getApp } from '#lib/server/app.ts';
 import { memberForSession } from '#lib/server/members.ts';
 
-/** Everything else needs a signed-in team member. */
+/** Everything else needs someone signed in. */
 const isPublic = (path: string) =>
 	path === '/login' || path.startsWith('/auth/') || path.startsWith('/hook/');
 

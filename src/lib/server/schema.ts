@@ -2,10 +2,9 @@
 export const schema = `
 CREATE TABLE IF NOT EXISTS members (
 	id TEXT PRIMARY KEY,
-	email TEXT NOT NULL UNIQUE,
-	ms_oid TEXT UNIQUE,
-	name TEXT,
-	added_by TEXT,
+	ms_oid TEXT NOT NULL UNIQUE,
+	email TEXT NOT NULL,
+	name TEXT NOT NULL,
 	created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS sessions (

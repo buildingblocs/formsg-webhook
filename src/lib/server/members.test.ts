@@ -1,16 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { beginSignIn, finishSignIn, readIdentity, SignInError } from './auth.ts';
 import type { Db } from './db.ts';
-import {
-	addMember,
-	admit,
-	endSession,
-	listMembers,
-	memberForSession,
-	NotOnListError,
-	removeMember,
-	startSession
-} from './members.ts';
+import { admit, endSession, memberForSession, startSession } from './members.ts';
 import { testDb } from './testing.ts';
 
 const config = {
@@ -58,39 +49,30 @@ describe('Microsoft sign-in', () => {
 	});
 });
 
-describe('team', () => {
+describe('people', () => {
 	let db: Db, cleanup: () => void;
 	beforeEach(async () => ({ db, cleanup } = await testDb()));
 	afterEach(() => cleanup());
 	const ann = { oid: 'oid-1', email: 'Ann@x.sg', name: 'Ann' };
-	const bob = { oid: 'oid-2', email: 'bob@x.sg', name: 'Bob' };
 
-	it('lets the first member in, but only while the list is empty', async () => {
-		await expect(admit(db, bob, 'ann@x.sg')).rejects.toThrow(NotOnListError);
-		const member = await admit(db, ann, 'ann@x.sg');
-		expect(member.email).toBe('ann@x.sg');
-		await expect(admit(db, bob, 'bob@x.sg')).rejects.toThrow(NotOnListError);
-	});
-	it('ties a member to their Microsoft account, not their email', async () => {
-		const first = await admit(db, ann, 'ann@x.sg');
-		expect((await admit(db, { ...ann, email: 'married@x.sg' }, '')).id).toBe(first.id);
-		await expect(admit(db, { ...bob, email: 'ann@x.sg' }, '')).rejects.toThrow(NotOnListError);
-	});
-	it('adds and removes people, ending their sessions', async () => {
-		const me = await admit(db, ann, 'ann@x.sg');
-		await addMember(db, ' Bob@x.sg ', me.email);
-		await expect(addMember(db, 'bob@x.sg', me.email)).rejects.toThrow(/already/);
-		await expect(addMember(db, 'bob', me.email)).rejects.toThrow(/full email/);
-		const other = await admit(db, bob, '');
-		const session = await startSession(db, other.id);
+	it('lets in anyone from the organisation', async () => {
+		const first = await admit(db, ann);
+		const second = await admit(db, { oid: 'oid-2', email: 'bob@x.sg', name: 'Bob' });
+		expect(first.email).toBe('ann@x.sg');
+		const session = await startSession(db, second.id);
 		expect(await memberForSession(db, session.id)).toMatchObject({ email: 'bob@x.sg' });
-		await expect(removeMember(db, me.id, me)).rejects.toThrow(/yourself/);
-		await removeMember(db, other.id, me);
-		expect(await memberForSession(db, session.id)).toBeNull();
-		expect(await listMembers(db)).toHaveLength(1);
+	});
+	it('follows the Microsoft account, not the email', async () => {
+		const first = await admit(db, ann);
+		expect(await admit(db, { ...ann, email: 'married@x.sg' })).toMatchObject({
+			id: first.id,
+			email: 'married@x.sg'
+		});
+		// An address given to someone new is a different person.
+		expect((await admit(db, { ...ann, oid: 'oid-2', email: 'married@x.sg' })).id).not.toBe(first.id);
 	});
 	it('ends sessions on sign-out and on expiry', async () => {
-		const me = await admit(db, ann, 'ann@x.sg');
+		const me = await admit(db, ann);
 		const a = await startSession(db, me.id);
 		const b = await startSession(db, me.id);
 		await endSession(db, a.id);

@@ -10,7 +10,7 @@ BuildingBloCS runs FormSG forms and wants the submissions in Google Sheets or No
 
 - A web app on Netlify, with a Turso database, that receives FormSG webhooks and saves to Google Sheets or Notion.
 - One team only. No separate organisations or workspaces.
-- Sign-in with Microsoft.
+- Sign-in with Microsoft, open to everyone in the organisation (changed from a team list).
 - Form secret keys are kept in the app and can be retrieved later, so they are not lost.
 
 ## Goals
@@ -21,7 +21,7 @@ BuildingBloCS runs FormSG forms and wants the submissions in Google Sheets or No
 
 ## Non-goals
 
-- Copying attachment files (file names only). Importing past submissions. Writing one form to several destinations. Roles: every team member can do everything.
+- Copying attachment files (file names only). Importing past submissions. Writing one form to several destinations. Roles: everyone who signs in can do everything.
 
 ## Must not happen
 
@@ -49,7 +49,7 @@ BuildingBloCS runs FormSG forms and wants the submissions in Google Sheets or No
 
 ## Using it
 
-**Sign in.** Single-tenant Microsoft Entra app. The app checks the token's tenant and matches the person to the team list. After first sign-in they are tied to their Microsoft account ID, not their email. The first member is set in configuration; a Team page adds and removes others.
+**Sign in.** Single-tenant Microsoft Entra app. The app checks the token's tenant and lets in anyone from it, identified by Microsoft account ID, not email. To narrow this, use **Assignment required** in Entra.
 
 **Add a form.** Name, FormSG link (gives the form ID), secret key, and hosted or self-hosted FormSG. Choose a sheet tab, or a Notion database, that has been shared with the app; the app tests that it can write there. It then shows a long random webhook URL and reminds the user to turn on **Enable retries** in FormSG.
 

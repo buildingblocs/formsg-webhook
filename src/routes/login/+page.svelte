@@ -18,12 +18,7 @@
 			<h1 class="text-secondary-500 mt-4 lg:text-[2.5rem] lg:leading-12 lg:tracking-[-0.022em]">
 				Send form submissions straight to Google Sheets or Notion
 			</h1>
-			{#if data.problem === 'team'}
-				<Notice kind="bad" role="alert" class="mt-8">
-					That account is not on the team list. Ask someone on the team to add your email, then sign in
-					again.
-				</Notice>
-			{:else if data.problem}
+			{#if data.problem}
 				<Notice kind="bad" role="alert" class="mt-8">
 					Microsoft sign-in did not finish. Try again, using your organisation account.
 				</Notice>
@@ -36,7 +31,7 @@
 			>
 				<Icon name="microsoft" /> Sign in with Microsoft
 			</a>
-			<p class="text-secondary-500 mt-4 text-sm">Only people on your team’s list can sign in.</p>
+			<p class="text-secondary-500 mt-4 text-sm">Use your organisation’s Microsoft account.</p>
 		</main>
 		<footer class="text-secondary-500 text-sm">
 			An independent tool, not run by FormSG or Open Government Products.

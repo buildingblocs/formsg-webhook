@@ -8,7 +8,6 @@ export const variables = defineEnvVars({
 	DATABASE_URL: setting('Turso database URL, or file:local.db for development'),
 	DATABASE_TOKEN: setting('Turso database token'),
 	MASTER_KEY: setting('32 random bytes in base64. Encrypts form secret keys. Keep a copy elsewhere'),
-	FIRST_MEMBER_EMAIL: setting('Who can sign in while the team list is empty'),
 	MS_TENANT_ID: setting('Microsoft Entra directory (tenant) ID'),
 	MS_CLIENT_ID: setting('Microsoft Entra application (client) ID'),
 	MS_CLIENT_SECRET: setting('Microsoft Entra client secret value'),

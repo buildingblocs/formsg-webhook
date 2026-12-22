@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { firstMemberEmail, getApp, microsoft } from '#lib/server/app.ts';
+import { getApp, microsoft } from '#lib/server/app.ts';
 import { finishSignIn, SignInError, type Handshake } from '#lib/server/auth.ts';
-import { admit, NotOnListError, startSession, type Member } from '#lib/server/members.ts';
+import { admit, startSession, type Member } from '#lib/server/members.ts';
 import type { RequestHandler } from './$types';
 
 function readHandshake(text: string | undefined): Handshake | null {
@@ -20,9 +20,8 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	let member: Member;
 	try {
 		const who = await finishSignIn(microsoft(), url.searchParams, handshake);
-		member = await admit(db, who, firstMemberEmail());
+		member = await admit(db, who);
 	} catch (error) {
-		if (error instanceof NotOnListError) redirect(303, '/login?problem=team');
 		if (error instanceof SignInError) redirect(303, '/login?problem=signin');
 		throw error;
 	}

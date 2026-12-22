@@ -58,7 +58,6 @@ export function getApp(): Promise<App> {
 }
 
 export const googleEmail = () => env.GOOGLE_CLIENT_EMAIL;
-export const firstMemberEmail = () => env.FIRST_MEMBER_EMAIL;
 export const microsoft = (): MicrosoftConfig => ({
 	tenantId: need('MS_TENANT_ID'),
 	clientId: need('MS_CLIENT_ID'),

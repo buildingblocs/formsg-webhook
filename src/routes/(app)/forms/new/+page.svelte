@@ -72,7 +72,7 @@
 		<div class="field">
 			<label for="name">Name</label>
 			<input class="input" id="name" name="name" required autocomplete="off" />
-			<span class="hint">Only your team sees this.</span>
+			<span class="hint">Shown in this app only.</span>
 		</div>
 		<fieldset class="field">
 			<legend class="label mb-1">Where is it hosted?</legend>
@@ -105,7 +105,7 @@
 						class="sr-only"
 						onchange={async (e) => (secretKey = (await e.currentTarget.files?.[0]?.text())?.trim() ?? secretKey)}
 					/></label
-				>. It is stored encrypted, and your team can get it back later.
+				>. It is stored encrypted, and anyone who signs in can get it back later.
 			</span>
 		</div>
 	</div>

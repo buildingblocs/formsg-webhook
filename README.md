@@ -1,10 +1,10 @@
 # FormSG sync
 
-Receives FormSG webhooks and saves each submission to Google Sheets or Notion. Your team adds forms in the browser.
+Receives FormSG webhooks and saves each submission to Google Sheets or Notion. Anyone in your Microsoft organisation can add forms in the browser.
 
 - One row or page per submission. Retries do not create duplicates, and later workflow steps update the same row.
 - Columns follow each question, so editing the form, or renaming and moving columns, is safe.
-- Form secret keys are stored encrypted, and the team can get them back.
+- Form secret keys are stored encrypted, and can be retrieved in the app.
 - Attachments: only file names are saved.
 
 ## Set up
@@ -19,7 +19,11 @@ Do these once. Each gives you values for the settings in [`.env.example`](.env.e
 6. **Master key.** Run `openssl rand -base64 32`. **Save it in your password manager too.** If it is lost, the stored form keys cannot be recovered.
 7. **Netlify.** Import this repository and add all the settings as environment variables, then deploy.
 
-Sign in with the `FIRST_MEMBER_EMAIL` account, then add everyone else on the Team page. The address must be the one each person signs in to Microsoft with.
+### Who can sign in
+
+Everyone in your Microsoft organisation, including guest accounts. All of them can change every form and see its secret keys; the app records who reveals a key.
+
+To limit it to some people, open the app under **Enterprise applications** in Entra, turn on **Assignment required** and assign them. Someone who leaves can no longer sign in, but a session they already started lasts up to 7 days.
 
 ### Netlify's free plan
 
@@ -43,7 +47,7 @@ Self-hosted FormSG signs webhooks with a key that is public, so anyone who knows
 
 ```sh
 pnpm install
-cp .env.example .env   # then fill in at least MASTER_KEY, FIRST_MEMBER_EMAIL and the MS_ values
+cp .env.example .env   # then fill in at least MASTER_KEY and the MS_ values
 pnpm dev
 pnpm test
 pnpm check
