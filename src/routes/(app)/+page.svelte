@@ -30,26 +30,26 @@
 			<li class="border-neutral-300 border-b last:border-0">
 				<a
 					href="/forms/{form.id}"
-					class="hover:bg-primary-100 grid items-center gap-x-5 gap-y-1 px-5 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(3rem,9rem)_minmax(0,1fr)]"
+					class="hover:bg-primary-100 grid gap-x-5 gap-y-3 px-5 py-5 sm:grid-cols-[minmax(0,5fr)_minmax(4rem,3fr)_minmax(0,4fr)]"
 				>
-					<span class="text-lg font-medium break-words">{form.name}</span>
-					<span class="max-sm:w-24">
-						<Route state={!form.enabled ? 'off' : form.failed ? 'failing' : 'on'} />
-					</span>
-					<span class="break-words">
-						{form.targetLabel}
-						<span class="text-secondary-500 mt-0.5 flex items-center gap-1.5">
-							<Icon name={form.destination} /> {service[form.destination]}
+					<span class="min-w-0">
+						<span class="block text-lg leading-7 font-semibold break-words">{form.name}</span>
+						<span class="text-secondary-500 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm tabular-nums">
+							{#if form.failed}<span class="tag bad">{form.failed} not saved</span>{/if}
+							{#if !form.enabled}<span class="tag wait">Switched off</span>{/if}
+							{form.lastSaved ? `Last saved ${when(form.lastSaved)}` : 'Nothing saved yet'}
 						</span>
 					</span>
-					<span class="text-secondary-500 sm:col-span-3">
-						{#if form.failed}
-							<span class="tag bad">
-								{form.failed} not saved
+					<span class="flex items-start gap-4 sm:contents">
+						<span class="flex h-7 w-16 shrink-0 items-center sm:w-auto">
+							<Route state={!form.enabled ? 'off' : form.failed ? 'failing' : 'on'} />
+						</span>
+						<span class="min-w-0 break-words">
+							<span class="block leading-7 font-medium">{form.targetLabel}</span>
+							<span class="text-secondary-500 mt-1 flex items-center gap-1.5 text-sm">
+								<Icon name={form.destination} class="size-4" /> {service[form.destination]}
 							</span>
-						{/if}
-						{#if !form.enabled}<span class="tag wait">Switched off</span>{/if}
-						{form.lastSaved ? `Last saved ${when(form.lastSaved)}` : 'Nothing saved yet'}
+						</span>
 					</span>
 				</a>
 			</li>

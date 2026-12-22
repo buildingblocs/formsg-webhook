@@ -5,14 +5,27 @@
 </script>
 
 <span class="sr-only">{text[state]}</span>
-<svg class="h-5 w-full min-w-10" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true">
+<!-- The ends match the app's icon: a filled dot sends, a ring receives. -->
+<span class={['flex w-full items-center', state === 'off' ? 'text-neutral-500' : 'text-primary-500']} aria-hidden="true">
+	<span class="size-2.5 shrink-0 rounded-full bg-current"></span>
 	{#if state === 'failing'}
-		<path d="M0 10H82M118 10H200" class="stroke-primary-500" />
-		<path d="M90 3L98 17M102 3L110 17" class="stroke-danger-500" />
+		<svg class="h-5 min-w-1 flex-1 stroke-current" viewBox="0 0 200 20" preserveAspectRatio="none">
+			<path d="M0 10H200" />
+		</svg>
+		<!-- A fixed size, so the break does not stretch with the line. -->
+		<svg class="stroke-danger-500 h-5 w-6 shrink-0" viewBox="0 0 24 20">
+			<path d="M5 3L13 17M12 3L20 17" />
+		</svg>
+		<svg class="h-5 min-w-1 flex-1 stroke-current" viewBox="0 0 200 20" preserveAspectRatio="none">
+			<path d="M0 10H200" />
+		</svg>
 	{:else}
-		<path d="M0 10H200" class="stroke-primary-500" stroke-dasharray={state === 'off' ? '3 9' : undefined} />
+		<svg class="h-5 w-full min-w-6 stroke-current" viewBox="0 0 200 20" preserveAspectRatio="none">
+			<path d="M0 10H200" stroke-dasharray={state === 'off' ? '3 7' : undefined} />
+		</svg>
 	{/if}
-</svg>
+	<span class="size-2.5 shrink-0 rounded-full border-2 border-current"></span>
+</span>
 
 <style>
 	path {

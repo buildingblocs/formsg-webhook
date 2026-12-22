@@ -20,6 +20,9 @@
 	let copied = $state(false);
 	let busy = $state(false);
 	let refreshing = $state(false);
+	// Until something arrives, connecting FormSG is the job. After that, the submissions are.
+	const setup = $derived(data.deliveries.length === 0);
+	const route = $derived(!form.enabled || form.archived ? 'off' : failed.length ? 'failing' : 'on');
 
 	async function refresh() {
 		// Offline, reloading would replace the page with an error.
@@ -59,11 +62,63 @@
 <svelte:head><title>{form.name}</title></svelte:head>
 <svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && refresh()} />
 
+{#snippet steps()}
+	<li>In FormSG, open <strong>Settings</strong>, then <strong>Webhooks</strong>.</li>
+	<li>
+		Paste this link and turn on <strong>Enable retries</strong>, so FormSG sends a submission again if it could
+		not be saved.
+	</li>
+	<li>Submit the form once to test it.</li>
+{/snippet}
+
+{#snippet webhook()}
+	<section class="panel mt-10 px-5 py-6 sm:px-6">
+		<h2>{data.isNew && setup ? 'Finish in FormSG' : 'Webhook link'}</h2>
+		<div class="mt-4 flex gap-3 max-sm:flex-col">
+			<input class="input" readonly value={data.hookUrl} aria-label="Webhook link" onfocus={(e) => e.currentTarget.select()} />
+			<button class={['button shrink-0', !setup && 'plain']} onclick={copy}><Icon name={copied ? 'check' : 'copy'} /> {copied ? 'Copied' : 'Copy link'}</button>
+		</div>
+		{#if setup}
+			<ol class="mt-4 grid max-w-prose list-decimal gap-1 pl-5">
+				{@render steps()}
+			</ol>
+		{:else}
+			<details class="mt-4">
+				<summary class="link icon-link"><Icon name="help" /> How to connect it in FormSG</summary>
+				<ol class="mt-2 grid max-w-prose list-decimal gap-1 pl-5">
+					{@render steps()}
+				</ol>
+			</details>
+		{/if}
+		{#if form.mode === 'development'}
+			<Notice kind="warn" class="mt-4 max-w-prose">
+				Keep this link private. Your FormSG signs submissions with a public key, so anyone with the link could
+				send fake ones.
+			</Notice>
+		{/if}
+		{#if result?.renewed}
+			<Notice class="mt-4" role="status">The old link no longer works. Paste the new one into FormSG.</Notice>
+		{/if}
+		<details class="mt-4">
+			<summary class="link icon-link"><Icon name="link" /> Make a new link</summary>
+			<form method="POST" action="?/renew" use:enhance class="mt-3">
+				<p>The current link stops working straight away. Submissions fail until you update FormSG.</p>
+				<button class="button plain mt-3">Replace the link</button>
+			</form>
+		</details>
+	</section>
+{/snippet}
+
 <h1 class="break-words">{form.name}</h1>
-<div class="mt-3 grid max-w-xl grid-cols-[auto_minmax(3rem,8rem)_1fr] items-center gap-4">
-	<span>FormSG</span>
-	<Route state={!form.enabled || form.archived ? 'off' : failed.length ? 'failing' : 'on'} />
-	<span class="break-words">{form.targetLabel} <span class="text-secondary-500">in {service[form.destination]}</span></span>
+<div class="panel mt-5 grid grid-cols-[auto_minmax(3rem,1fr)_minmax(0,auto)] items-center gap-4 px-5 py-4 sm:px-6">
+	<span class="font-medium">FormSG</span>
+	<Route state={route} />
+	<span class="min-w-0 break-words">
+		<span class="block font-medium">{form.targetLabel}</span>
+		<span class="text-secondary-500 flex items-center gap-1.5 text-sm">
+			<Icon name={form.destination} class="size-4" /> {service[form.destination]}
+		</span>
+	</span>
 </div>
 
 {#if form.archived}
@@ -75,34 +130,7 @@
 	</Notice>
 {/if}
 
-<section class="panel mt-8 px-6 py-7">
-	<h2>{data.isNew ? 'Finish in FormSG' : 'Webhook link'}</h2>
-	<div class="mt-4 flex gap-3 max-sm:flex-col">
-		<input class="input" readonly value={data.hookUrl} aria-label="Webhook link" onfocus={(e) => e.currentTarget.select()} />
-		<button class="button shrink-0" onclick={copy}><Icon name={copied ? 'check' : 'copy'} /> {copied ? 'Copied' : 'Copy link'}</button>
-	</div>
-	<p class="mt-4 max-w-prose">
-		In FormSG, open <strong>Settings</strong>, then <strong>Webhooks</strong>. Paste this link and turn on
-		<strong>Enable retries</strong>, so FormSG sends a submission again if it could not be saved. Then submit
-		the form once to test it.
-	</p>
-	{#if form.mode === 'development'}
-		<Notice kind="warn" class="mt-4 max-w-prose">
-			Keep this link private. Your FormSG signs submissions with a public key, so anyone with the link could
-			send fake ones.
-		</Notice>
-	{/if}
-	{#if result?.renewed}
-		<Notice class="mt-4" role="status">The old link no longer works. Paste the new one into FormSG.</Notice>
-	{/if}
-	<details class="mt-4">
-		<summary class="link icon-link"><Icon name="link" /> Make a new link</summary>
-		<form method="POST" action="?/renew" use:enhance class="mt-3">
-			<p>The current link stops working straight away. Submissions fail until you update FormSG.</p>
-			<button class="button plain mt-3">Replace the link</button>
-		</form>
-	</details>
-</section>
+{#if setup}{@render webhook()}{/if}
 
 <section class="mt-10">
 	<div class="flex flex-wrap items-center justify-between gap-3">
@@ -139,19 +167,21 @@
 	{:else}
 		<ul class="panel mt-4">
 			{#each data.deliveries as d (d.id)}
-				<li class="border-neutral-300 grid gap-x-5 gap-y-1 border-b px-5 py-3.5 last:border-0 sm:grid-cols-[13rem_1fr_auto]">
-					<span>{when(d.createdAt)}</span>
-					<span class="min-w-0">
+				<li class="border-neutral-300 grid items-start gap-x-5 gap-y-1.5 border-b px-5 py-3.5 last:border-0 lg:grid-cols-[11.5rem_12rem_minmax(0,1fr)_5rem]">
+					<span class="tabular-nums">{when(d.createdAt)}</span>
+					<span>
 						<span class={['tag', d.status === 'saved' && 'good', d.status === 'failed' && 'bad', d.status === 'pending' && 'wait']}>
 							{status[d.status]}
 						</span>
-						<span class="text-secondary-500 break-all">
+					</span>
+					<span class="min-w-0">
+						{#if d.reason && d.status === 'failed'}<span class="mb-1 block">{d.reason}</span>{/if}
+						<span class="text-secondary-500 block text-sm leading-6 break-all">
 							{d.submissionId}{d.step > 0 ? `, step ${d.step + 1}` : ''}
 						</span>
-						{#if d.reason && d.status === 'failed'}<span class="mt-1 block">{d.reason}</span>{/if}
 					</span>
 					{#if d.status === 'failed' || d.status === 'pending'}
-						<form method="POST" action="?/retry" use:enhance={working}>
+						<form method="POST" action="?/retry" use:enhance={working} class="lg:justify-self-end">
 							<button class="link icon-link" name="delivery" value={d.id} disabled={busy}><Icon name="retry" /> Retry</button>
 						</form>
 					{/if}
@@ -163,6 +193,8 @@
 		</p>
 	{/if}
 </section>
+
+{#if !setup}{@render webhook()}{/if}
 
 <section class="mt-10">
 	<h2>Secret key</h2>

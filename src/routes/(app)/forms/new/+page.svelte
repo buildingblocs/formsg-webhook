@@ -58,7 +58,7 @@
 
 <form
 	method="POST"
-	class="panel mt-8 grid max-w-2xl gap-9 px-6 py-8 sm:px-8"
+	class="panel divide-neutral-300 mt-8 grid max-w-4xl divide-y px-5 sm:px-8"
 	use:enhance={() => {
 		saving = true;
 		return async ({ update }) => {
@@ -67,15 +67,16 @@
 		};
 	}}
 >
-	<div class="grid gap-6">
+	<div class="section">
 		<h2>The form</h2>
-		<div class="field">
-			<label for="name">Name</label>
-			<input class="input" id="name" name="name" required autocomplete="off" />
-			<span class="hint">Shown in this app only.</span>
+		<div class="grid gap-6">
+			<div class="field">
+				<label for="name">Name</label>
+				<input class="input" id="name" name="name" required autocomplete="off" />
+				<span class="hint">Shown in this app only.</span>
 		</div>
 		<fieldset class="field">
-			<legend class="label mb-1">Where is it hosted?</legend>
+			<legend class="label mb-2">Where is it hosted?</legend>
 			<label class="flex cursor-pointer items-center gap-3">
 				<input type="radio" name="mode" value="production" bind:group={mode} /> form.gov.sg
 			</label>
@@ -91,14 +92,14 @@
 		</fieldset>
 		<div class="field">
 			<label for="formLink">FormSG link</label>
-			<input class="input" id="formLink" name="formLink" required autocomplete="off" placeholder="https://form.gov.sg/…" />
+			<input class="input" id="formLink" name="formLink" required autocomplete="off" placeholder={mode === 'production' ? 'https://form.gov.sg/…' : 'https://your-formsg-address/…'} />
 		</div>
 		<div class="field">
 			<label for="secretKey">Secret key</label>
 			<input class="input" id="secretKey" name="secretKey" type="password" required autocomplete="off" bind:value={secretKey} />
 			<span class="hint">
 				Paste it, or
-				<label class="link">
+				<label class="link has-focus-visible:outline-primary-500 has-focus-visible:outline-2">
 					choose the key file<input
 						type="file"
 						accept=".txt,text/plain"
@@ -108,51 +109,53 @@
 				>. It is stored encrypted, and anyone who signs in can get it back later.
 			</span>
 		</div>
+		</div>
 	</div>
 
-	<div class="grid gap-6">
+	<div class="section">
 		<h2>Where to save</h2>
-		<fieldset class="flex flex-wrap gap-x-6 gap-y-2">
-			<legend class="sr-only">Service</legend>
-			<label class="flex cursor-pointer items-center gap-3">
-				<input type="radio" name="destination" value="sheets" bind:group={destination} onchange={reset} /> <Icon name="sheets" class="size-6 -mr-1 text-secondary-500" /> Google Sheets
-			</label>
-			<label class="flex cursor-pointer items-center gap-3">
-				<input type="radio" name="destination" value="notion" bind:group={destination} onchange={reset} /> <Icon name="notion" class="size-6 -mr-1 text-secondary-500" /> Notion
-			</label>
-		</fieldset>
-		<p>
-			{#if destination === 'sheets'}
-				{#if data.googleEmail}
-					Share the sheet with <strong class="break-all">{data.googleEmail}</strong> as an Editor first.
+		<div class="grid gap-6">
+			<fieldset class="flex flex-wrap gap-x-6 gap-y-2">
+				<legend class="sr-only">Service</legend>
+				<label class="flex cursor-pointer items-center gap-3">
+					<input type="radio" name="destination" value="sheets" bind:group={destination} onchange={reset} /> <Icon name="sheets" class="size-6 -mr-1 text-secondary-500" /> Google Sheets
+				</label>
+				<label class="flex cursor-pointer items-center gap-3">
+					<input type="radio" name="destination" value="notion" bind:group={destination} onchange={reset} /> <Icon name="notion" class="size-6 -mr-1 text-secondary-500" /> Notion
+				</label>
+			</fieldset>
+			<p>
+				{#if destination === 'sheets'}
+					{#if data.googleEmail}
+						Share the sheet with <strong class="break-all">{data.googleEmail}</strong> as an Editor first.
+					{:else}
+						Google Sheets is not set up for this app yet.
+					{/if}
 				{:else}
-					Google Sheets is not set up for this app yet.
+					In Notion, open the database, choose ••• then Connections, and add this app first.
 				{/if}
-			{:else}
-				In Notion, open the database, choose ••• then Connections, and add this app first.
-			{/if}
-		</p>
-		<div class="field">
-			<label for="link">{destination === 'sheets' ? 'Google Sheet link' : 'Notion database link'}</label>
-			<div class="flex gap-3 max-sm:flex-col">
-				<input
-					class="input"
-					id="link"
-					autocomplete="off"
-					bind:value={link}
-					oninput={reset}
-					onkeydown={(e) => {
-						if (e.key === 'Enter') {
-							e.preventDefault();
-							check();
-						}
-					}}
-				/>
-				<button type="button" class="button plain shrink-0" onclick={check} disabled={checking || !link}>
-					<Icon name="search" /> {checking ? 'Checking…' : 'Check link'}
-				</button>
-			</div>
-			{#if problem}<Notice kind="bad" role="alert">{problem}</Notice>{/if}
+			</p>
+			<div class="field">
+				<label for="link">{destination === 'sheets' ? 'Google Sheet link' : 'Notion database link'}</label>
+				<div class="flex gap-3 max-sm:flex-col">
+					<input
+						class="input"
+						id="link"
+						autocomplete="off"
+						bind:value={link}
+						oninput={reset}
+						onkeydown={(e) => {
+							if (e.key === 'Enter') {
+								e.preventDefault();
+								check();
+							}
+						}}
+					/>
+					<button type="button" class="button plain shrink-0" onclick={check} disabled={checking || !link}>
+						<Icon name="search" /> {checking ? 'Checking…' : 'Check link'}
+					</button>
+				</div>
+				{#if problem}<Notice kind="bad" role="alert">{problem}</Notice>{/if}
 		</div>
 		{#if found}
 			<div class="field">
@@ -167,12 +170,32 @@
 			<input type="hidden" name="targetId" value={found.id} />
 			<input type="hidden" name="targetLabel" value={label} />
 		{/if}
+		</div>
 	</div>
 
-	{#if form?.message}<Notice kind="bad" role="alert">{form.message}</Notice>{/if}
-	<div class="flex flex-wrap items-center gap-5">
-		<button class="button" disabled={saving || !optionId}><Icon name="plus" /> {saving ? 'Adding…' : 'Add form'}</button>
-		<a class="link" href="/">Cancel</a>
-		{#if !optionId}<span class="text-secondary-500">Check the link to continue.</span>{/if}
+	<div class="section">
+		<div class="grid gap-4 md:col-start-2">
+			{#if form?.message}<Notice kind="bad" role="alert">{form.message}</Notice>{/if}
+			<div class="flex flex-wrap items-center gap-5">
+				<button class="button" disabled={saving || !optionId}><Icon name="plus" /> {saving ? 'Adding…' : 'Add form'}</button>
+				<a class="link" href="/">Cancel</a>
+				{#if !optionId}<span class="text-secondary-500">Check the link to continue.</span>{/if}
+			</div>
+		</div>
 	</div>
 </form>
+
+<style>
+	.section {
+		display: grid;
+		align-content: start;
+		gap: 1.5rem;
+		padding-block: 2rem;
+	}
+	@media (min-width: 48rem) {
+		.section {
+			grid-template-columns: 12rem minmax(0, 1fr);
+			gap: 2rem;
+		}
+	}
+</style>
